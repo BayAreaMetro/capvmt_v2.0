@@ -1,6 +1,7 @@
 name: CI/CD
 
-# `test` and `build` run on every push/PR and need no infra setup.
+# `test` and `build` run on every push/PR and use the private-registry
+# secrets also required by the deployment workflows.
 #
 # There's no `deploy` job here: deploy-dev.yml and deploy-prod.yml
 # handle that (build -> push to ECR -> Coolify webhook), triggered by
@@ -24,10 +25,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
+        env:
+          BAYAREAMETRO_NPM_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+          FONTAWESOME_AUTH_TOKEN: ${{ secrets.FONTAWESOME_AUTH_TOKEN }}
 
       - name: Install Playwright browsers
         run: npx --workspace web playwright install --with-deps chromium
@@ -53,4 +57,7 @@ jobs:
           context: .
           file: web/Dockerfile
           push: false
+          secrets: |
+            npm_auth_token=${{ secrets.NPM_AUTH_TOKEN }}
+            fontawesome_auth_token=${{ secrets.FONTAWESOME_AUTH_TOKEN }}
           tags: capvmt-web:ci
