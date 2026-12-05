@@ -33,7 +33,7 @@ This repository is a modern npm workspace with one maintained application worksp
 
 ## Requirements
 
-- Node.js `>=20.9.0`
+- Node.js `>=24.0.0` (Node 24 LTS recommended)
 - npm `>=9`
 
 ## Setup

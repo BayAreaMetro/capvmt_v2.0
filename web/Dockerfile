@@ -5,7 +5,7 @@
 # resolve correctly:
 #   docker build -f web/Dockerfile -t capvmt-web .
 
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /repo
 
 # Copy just the manifests first for better layer caching. npm needs
@@ -45,7 +45,10 @@ RUN npm run build --workspace web
 # those are copied in separately below. The nested `web/` path here
 # mirrors this app's location in the monorepo - see Next's own
 # monorepo Docker guidance.
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
+# npm is needed only in the build stage. Remove it from the runtime
+# filesystem, including its bundled dependencies, before starting Node.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
