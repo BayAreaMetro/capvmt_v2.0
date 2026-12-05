@@ -46,6 +46,9 @@ RUN npm run build --workspace web
 # mirrors this app's location in the monorepo - see Next's own
 # monorepo Docker guidance.
 FROM node:24-alpine AS runner
+# npm is needed only in the build stage. Remove it from the runtime
+# filesystem, including its bundled dependencies, before starting Node.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
